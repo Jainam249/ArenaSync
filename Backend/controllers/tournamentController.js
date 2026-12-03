@@ -272,12 +272,43 @@ exports.getMyTournaments = async (req, res, next) => {
 exports.getPublicTournaments = async (req, res, next) => {
   try {
     await checkAndUpdateTournamentStatuses();
-    const tournaments = await Tournament.find({ paymentStatus: "Paid" })
+
+    const { status, search, sort = "newest", page, limit } = req.query;
+    const query = { paymentStatus: "Paid" };
+
+    if (status && status !== "all") {
+      query.status = status;
+    }
+
+    if (search && search.trim()) {
+      const regex = new RegExp(search.trim(), "i");
+      query.$or = [{ eventName: regex }, { location: regex }];
+    }
+
+    const sortOptions = {
+      newest: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      prize_desc: { prizePool: -1 },
+      prize_asc: { prizePool: 1 },
+      start_asc: { startDate: 1 },
+    };
+    const sortBy = sortOptions[sort] || sortOptions.newest;
+
+    let tournamentQuery = Tournament.find(query)
       .populate("sportId", "name")
       .populate("teams", "teamName")
       .populate("venueId", "name")
-      .sort({ createdAt: -1 });
+      .sort(sortBy);
 
+    if (page || limit) {
+      const pageNum = Math.max(1, parseInt(page, 10) || 1);
+      const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 9));
+      const total = await Tournament.countDocuments(query);
+      res.set("X-Total-Count", String(total));
+      tournamentQuery = tournamentQuery.skip((pageNum - 1) * limitNum).limit(limitNum);
+    }
+
+    const tournaments = await tournamentQuery;
     const formatted = await populateSponsorDetailsForArray(tournaments);
     res.json(formatted);
   } catch (err) {

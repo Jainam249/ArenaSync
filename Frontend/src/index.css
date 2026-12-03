@@ -2,18 +2,23 @@
    GLOBAL RESET & FONT
 ========================================= */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Sora:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
 @import "./components/loading/loading.css";
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-}
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Outfit', 'Sora', sans-serif;
-  letter-spacing: -0.02em;
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', 'Sora', sans-serif;
+    letter-spacing: -0.02em;
+  }
 }
 
 /* =========================================

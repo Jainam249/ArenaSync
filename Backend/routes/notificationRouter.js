@@ -19,6 +19,7 @@ router.get("/", auth, getNotifications);
 
 // MARK AS READ
 router.put("/:id", auth, markNotificationReadValidator, validateRequest, markAsRead);
+router.patch("/:id/read", auth, markNotificationReadValidator, validateRequest, markAsRead);
 
 // DELETE ALL notifications (MUST be before /:id)
 router.delete("/clear-all", auth, clearAllNotifications);

@@ -105,7 +105,7 @@ const corsOptionsOrigin = (origin, callback) => {
       origin: corsOptionsOrigin,
       credentials: true,
       allowedHeaders: ["Content-Type", "Authorization"],
-      methods: ["GET", "POST", "PUT", "DELETE"],
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     })
   );
 

@@ -9,14 +9,16 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// Verify connection
-transporter.verify((error, success) => {
-  if (error) {
-    console.log("❌ Email configuration error:", error.message);
-  } else {
-    console.log("✅ Email service ready to send emails");
-  }
-});
+// Verify connection only if Brevo is not configured and SMTP credentials are provided
+if (!process.env.BREVO_API_KEY && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+  transporter.verify((error) => {
+    if (error) {
+      console.log("❌ Email configuration error:", error.message);
+    } else {
+      console.log("✅ Email service ready to send emails");
+    }
+  });
+}
 
 // Validate and send via Brevo Transactional Email REST API
 const sendBrevoTransactionalEmail = async ({ to, subject, htmlContent, textContent }) => {

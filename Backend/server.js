@@ -112,6 +112,16 @@ const corsOptionsOrigin = (origin, callback) => {
   /* ================= MIDDLEWARE ================= */
   app.use(express.json());
 
+  // Custom HTTP request logging middleware
+  app.use((req, res, next) => {
+    const startTime = Date.now();
+    res.on("finish", () => {
+      const durationMs = Date.now() - startTime;
+      console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ${res.statusCode} - ${durationMs}ms`);
+    });
+    next();
+  });
+
   /* ================= ROUTES ================= */
   app.use("/api", require("./routes/auth"));
   app.use("/api/profile", require("./routes/profile"));

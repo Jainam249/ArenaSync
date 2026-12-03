@@ -312,7 +312,7 @@ Arenasync/
 ### 🏆 Tournaments (`/api/tournaments`)
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `GET` | `/api/tournaments/public` | Public | List all public tournaments with filtering |
+| `GET` | `/api/tournaments/public` | Public | List public tournaments (`?status=&search=&sort=&page=&limit=`) |
 | `GET` | `/api/tournaments/public/:id` | Public | Retrieve detailed overview of a single tournament |
 | `GET` | `/api/tournaments/my-tournaments` | Organizer | Get tournaments created by the logged-in organizer |
 | `POST` | `/api/tournaments` | Organizer / Admin | Create new tournament (initiates Razorpay fee) |
@@ -361,6 +361,17 @@ Arenasync/
 | `GET` | `/api/analytics/organizer-stats` | Organizer / Admin | Stats scoped to organizer's hosted events |
 | `GET` | `/api/analytics/player-dashboard`| Player | Personal career matches, wins, and win-rate |
 | `GET` | `/api/analytics/sponsor-dashboard`| Sponsor | Total capital invested and event reach statistics |
+
+### 🔔 Notifications (`/api/notifications`)
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/notifications` | Authenticated | Fetch logged-in user's notifications |
+| `PUT` | `/api/notifications/:id` | Authenticated | Mark a notification as read |
+| `PATCH` | `/api/notifications/:id/read` | Authenticated | Partially update notification status to read |
+| `DELETE` | `/api/notifications/clear-all` | Authenticated | Clear all notifications |
+| `DELETE` | `/api/notifications/:id` | Authenticated | Delete a single notification |
+
+> 📮 **Postman Collection:** Import [`docs/ArenaSync.postman_collection.json`](docs/ArenaSync.postman_collection.json) into Postman to test `200`, `400`, `401`, `403`, and `404` responses.
 
 ---
 

@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "ArenaSync API Collection",
+    "description": "Postman collection for ArenaSync MERN project covering success (200), validation error (400), auth/RBAC (401/403), and not found (404) cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Login (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"your_email@example.com\",\n  \"password\": \"your_password\"\n}"
+        },
+        "url": "{{baseUrl}}/login"
+      }
+    },
+    {
+      "name": "2. Auth - Invalid Input / Missing Fields (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"not-an-email\"\n}"
+        },
+        "url": "{{baseUrl}}/login"
+      }
+    },
+    {
+      "name": "3. Tournaments - Filter, Search, Sort & Pagination (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/tournaments/public?status=upcoming&sort=prize_desc&page=1&limit=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["tournaments", "public"],
+          "query": [
+            { "key": "status", "value": "upcoming" },
+            { "key": "sort", "value": "prize_desc" },
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "5" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Tournaments - Invalid ObjectId (400 Bad Request)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tournaments/public/invalid-id-123"
+      }
+    },
+    {
+      "name": "5. Tournaments - Non-Existent ID (404 Not Found)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tournaments/public/6afd711075bddf8510b127a5"
+      }
+    },
+    {
+      "name": "6. Notifications - Mark as Read via PATCH (200 OK)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/notifications/6afd711075bddf8510b127a5/read"
+      }
+    },
+    {
+      "name": "7. Notifications - Missing Token (401 Unauthorized)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/notifications/6afd711075bddf8510b127a5/read"
+      }
+    },
+    {
+      "name": "8. Admin - Forbidden for Non-Admin Role (403 Forbidden)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/users"
+      }
+    }
+  ]
+}
